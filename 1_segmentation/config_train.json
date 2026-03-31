@@ -1,0 +1,64 @@
+{
+  "_comment": "U-Net 分割训练配置 (默认配置)",
+  "_comment_more_configs": "更多编码器配置请参考 configs/ 目录: config_deeplabv3plus.json, config_fcn_lite.json, config_mobilenetv2.json, config_swin_unet.json",
+  "model": {
+    "name": "unet",
+    "n_channels": 1,
+    "n_classes": 2,
+    "bilinear": true
+  },
+  "data": {
+    "use_synthetic": true,
+    "synthetic_dir": "../dataset/segmentation/Synthetic_Seg_data",
+    "real_datasets": {
+      "T1T2": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T1T2.hdf5",
+        "label_path": "../dataset/segmentation/T1T2_label.hdf5",
+        "data_key": "T1T2",
+        "indices": [0, 436]
+      },
+      "T3T6": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T3-T6.hdf5",
+        "label_path": "../dataset/segmentation/T3-T6_label.hdf5",
+        "data_key": "T3-T6",
+        "indices": [0, 771]
+      }
+    }
+  },
+  "split": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "random_seed": 42
+  },
+  "mixed_training": {
+    "enabled": true,
+    "synthetic_ratio": 0.75
+  },
+  "training": {
+    "batch_size": 16,
+    "num_epochs": 100,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "scheduler": {
+      "factor": 0.5,
+      "patience": 10
+    },
+    "early_stopping": {
+      "enabled": true,
+      "patience": 20
+    }
+  },
+  "loss": {
+    "type": "CombinedLoss",
+    "ce_weight": 1.0,
+    "dice_weight": 1.0,
+    "class_weights": [1.0, 5.0]
+  },
+  "output": {
+    "checkpoint_dir": "./checkpoints"
+  },
+  "auto_generate_results": true
+}

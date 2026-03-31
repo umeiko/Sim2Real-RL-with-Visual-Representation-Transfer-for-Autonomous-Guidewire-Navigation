@@ -1,0 +1,80 @@
+{
+  "_comment": "Swin-UNet 分割模型配置 - 纯Transformer架构，全局建模能力强",
+  "model": {
+    "name": "swin_unet",
+    "img_size": 256,
+    "patch_size": 4,
+    "in_channels": 1,
+    "num_classes": 2,
+    "embed_dim": 96,
+    "depths": [2, 2, 2, 2],
+    "num_heads": [3, 6, 12, 24],
+    "window_size": 8,
+    "mlp_ratio": 4.0,
+    "qkv_bias": true,
+    "drop_rate": 0.0,
+    "attn_drop_rate": 0.0,
+    "drop_path_rate": 0.1,
+    "_comment": "Swin Transformer参数说明:",
+    "_comment_embed": "embed_dim: 初始嵌入维度 (96=small, 128=base)",
+    "_comment_depths": "depths: 各层Transformer块数量 [2,2,2,2]=small",
+    "_comment_heads": "num_heads: 各层注意力头数",
+    "_comment_window": "window_size: 窗口注意力大小 (8或16)"
+  },
+  "data": {
+    "use_synthetic": true,
+    "synthetic_dir": "../dataset/segmentation/Synthetic_Seg_data",
+    "real_datasets": {
+      "T1T2": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T1T2.hdf5",
+        "label_path": "../dataset/segmentation/T1T2_label.hdf5",
+        "data_key": "T1T2",
+        "indices": [0, 436]
+      },
+      "T3T6": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T3-T6.hdf5",
+        "label_path": "../dataset/segmentation/T3-T6_label.hdf5",
+        "data_key": "T3-T6",
+        "indices": [0, 771]
+      }
+    }
+  },
+  "split": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "random_seed": 42
+  },
+  "mixed_training": {
+    "enabled": true,
+    "synthetic_ratio": 0.75
+  },
+  "training": {
+    "batch_size": 8,
+    "_comment_batch": "Swin-UNet显存占用大，batch_size需减小",
+    "num_epochs": 100,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.05,
+    "_comment_wd": "Transformer通常使用较大weight_decay",
+    "scheduler": {
+      "factor": 0.5,
+      "patience": 10
+    },
+    "early_stopping": {
+      "enabled": true,
+      "patience": 20
+    }
+  },
+  "loss": {
+    "type": "CombinedLoss",
+    "ce_weight": 1.0,
+    "dice_weight": 1.0,
+    "class_weights": [1.0, 5.0]
+  },
+  "output": {
+    "checkpoint_dir": "./checkpoints"
+  },
+  "auto_generate_results": true
+}

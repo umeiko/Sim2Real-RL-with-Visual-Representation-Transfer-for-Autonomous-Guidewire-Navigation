@@ -1,0 +1,68 @@
+{
+  "_comment": "MobileNetV2-UNet 分割模型配置 - 轻量级编码器，适合边缘设备部署",
+  "model": {
+    "name": "mobilenetv2",
+    "n_channels": 1,
+    "n_classes": 2,
+    "width_mult": 1.0,
+    "pretrained": false,
+    "_comment_width": "width_mult: 1.0(标准), 0.5(轻量版), 0.35(超轻量)",
+    "_comment_pretrained": "pretrained: 是否使用ImageNet预训练权重"
+  },
+  "data": {
+    "use_synthetic": true,
+    "synthetic_dir": "../dataset/segmentation/Synthetic_Seg_data",
+    "real_datasets": {
+      "T1T2": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T1T2.hdf5",
+        "label_path": "../dataset/segmentation/T1T2_label.hdf5",
+        "data_key": "T1T2",
+        "indices": [0, 436]
+      },
+      "T3T6": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T3-T6.hdf5",
+        "label_path": "../dataset/segmentation/T3-T6_label.hdf5",
+        "data_key": "T3-T6",
+        "indices": [0, 771]
+      }
+    }
+  },
+  "split": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "random_seed": 42
+  },
+  "mixed_training": {
+    "enabled": true,
+    "synthetic_ratio": 0.75
+  },
+  "training": {
+    "batch_size": 32,
+    "_comment_batch": "MobileNetV2 轻量，可使用更大batch_size",
+    "num_epochs": 120,
+    "_comment_epochs": "轻量网络可能需要更多epoch收敛",
+    "learning_rate": 0.0002,
+    "weight_decay": 0.0001,
+    "scheduler": {
+      "factor": 0.5,
+      "patience": 10
+    },
+    "early_stopping": {
+      "enabled": true,
+      "patience": 25
+    }
+  },
+  "loss": {
+    "type": "CombinedLoss",
+    "ce_weight": 1.0,
+    "dice_weight": 1.0,
+    "class_weights": [1.0, 5.0]
+  },
+  "output": {
+    "checkpoint_dir": "./checkpoints"
+  },
+  "auto_generate_results": true
+}

@@ -1,0 +1,66 @@
+{
+  "_comment": "DeepLabV3+ Lite 分割模型配置 - 使用MobileNetV2骨干，轻量版",
+  "model": {
+    "name": "deeplabv3plus",
+    "n_channels": 1,
+    "n_classes": 2,
+    "backbone": "mobilenetv2",
+    "pretrained": false,
+    "_comment": "mobilenetv2骨干比resnet50轻量很多，适合移动端"
+  },
+  "data": {
+    "use_synthetic": true,
+    "synthetic_dir": "../dataset/segmentation/Synthetic_Seg_data",
+    "real_datasets": {
+      "T1T2": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T1T2.hdf5",
+        "label_path": "../dataset/segmentation/T1T2_label.hdf5",
+        "data_key": "T1T2",
+        "indices": [0, 436]
+      },
+      "T3T6": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T3-T6.hdf5",
+        "label_path": "../dataset/segmentation/T3-T6_label.hdf5",
+        "data_key": "T3-T6",
+        "indices": [0, 771]
+      }
+    }
+  },
+  "split": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "random_seed": 42
+  },
+  "mixed_training": {
+    "enabled": true,
+    "synthetic_ratio": 0.75
+  },
+  "training": {
+    "batch_size": 24,
+    "_comment_batch": "MobileNetV2骨干可使用较大batch_size",
+    "num_epochs": 120,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "scheduler": {
+      "factor": 0.5,
+      "patience": 10
+    },
+    "early_stopping": {
+      "enabled": true,
+      "patience": 25
+    }
+  },
+  "loss": {
+    "type": "CombinedLoss",
+    "ce_weight": 1.0,
+    "dice_weight": 1.0,
+    "class_weights": [1.0, 5.0]
+  },
+  "output": {
+    "checkpoint_dir": "./checkpoints"
+  },
+  "auto_generate_results": true
+}

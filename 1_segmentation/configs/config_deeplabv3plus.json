@@ -1,0 +1,67 @@
+{
+  "_comment": "DeepLabV3+ 分割模型配置 - 使用ASPP多尺度特征提取，适合捕获全局上下文",
+  "model": {
+    "name": "deeplabv3plus",
+    "n_channels": 1,
+    "n_classes": 2,
+    "backbone": "resnet50",
+    "pretrained": false,
+    "_comment_backbone": "可选: resnet50 (推荐), mobilenetv2 (轻量版)"
+  },
+  "data": {
+    "use_synthetic": true,
+    "synthetic_dir": "../dataset/segmentation/Synthetic_Seg_data",
+    "real_datasets": {
+      "T1T2": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T1T2.hdf5",
+        "label_path": "../dataset/segmentation/T1T2_label.hdf5",
+        "data_key": "T1T2",
+        "indices": [0, 436]
+      },
+      "T3T6": {
+        "enabled": true,
+        "data_path": "../dataset/segmentation/T3-T6.hdf5",
+        "label_path": "../dataset/segmentation/T3-T6_label.hdf5",
+        "data_key": "T3-T6",
+        "indices": [0, 771]
+      }
+    }
+  },
+  "split": {
+    "train_ratio": 0.7,
+    "val_ratio": 0.15,
+    "test_ratio": 0.15,
+    "random_seed": 42
+  },
+  "mixed_training": {
+    "enabled": true,
+    "synthetic_ratio": 0.75
+  },
+  "training": {
+    "batch_size": 12,
+    "_comment_batch": "DeepLabV3+ 参数量大，batch_size 可适当减小",
+    "num_epochs": 100,
+    "learning_rate": 0.00005,
+    "_comment_lr": "ResNet骨干网络使用较小学习率",
+    "weight_decay": 0.0001,
+    "scheduler": {
+      "factor": 0.5,
+      "patience": 10
+    },
+    "early_stopping": {
+      "enabled": true,
+      "patience": 20
+    }
+  },
+  "loss": {
+    "type": "CombinedLoss",
+    "ce_weight": 1.0,
+    "dice_weight": 1.0,
+    "class_weights": [1.0, 5.0]
+  },
+  "output": {
+    "checkpoint_dir": "./checkpoints"
+  },
+  "auto_generate_results": true
+}
